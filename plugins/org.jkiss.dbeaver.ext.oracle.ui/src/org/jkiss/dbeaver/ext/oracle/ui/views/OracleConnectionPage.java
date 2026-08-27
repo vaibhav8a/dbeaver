@@ -69,7 +69,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     protected Combo tnsNameCombo;
 	protected Text ldapServerText;
 	protected Text ldapPortText;
-    protected Text ldapConnectionName;
+    protected Text ldapServiceAliasText;
 	protected Text ldapContextText;
 	protected CTabFolder connectionTypeFolder;
     protected ClientHomesSelector oraHomeSelector;
@@ -216,7 +216,58 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     }
 
     protected void createLDAPConnectionControls(@NotNull CTabFolder protocolFolder) {
-        // mock for now
+        CTabItem protocolTabLdap = new CTabItem(protocolFolder, SWT.NONE);
+        protocolTabLdap.setText(OraclePROUIMessages.dialog_connection_ldap_tab);
+        protocolTabLdap.setData(OracleLdapConstants.CONNECTION_TYPE);
+
+        Composite targetContainer = new Composite(protocolFolder, SWT.NONE);
+        targetContainer.setLayout(new GridLayout(4, false));
+        targetContainer.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        protocolTabLdap.setControl(targetContainer);
+
+        UIUtils.createControlLabel(targetContainer, OraclePROUIMessages.dialog_connection_ldap_server);
+        ldapServerText = new Text(targetContainer, SWT.BORDER);
+        ldapServerText.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        UIUtils.setDefaultTextControlWidthHint(ldapServerText);
+        ldapServerText.addModifyListener(controlModifyListener);
+
+        UIUtils.createControlLabel(targetContainer, OraclePROUIMessages.dialog_connection_ldap_port);
+        ldapPortText = new Text(targetContainer, SWT.BORDER);
+        GridData portData = new GridData(GridData.VERTICAL_ALIGN_BEGINNING);
+        portData.widthHint = UIUtils.getFontHeight(ldapPortText) * 5;
+        ldapPortText.setLayoutData(portData);
+        ldapPortText.addVerifyListener(UIUtils.getIntegerVerifyListener(Locale.getDefault()));
+        ldapPortText.addModifyListener(controlModifyListener);
+
+        UIUtils.createControlLabel(targetContainer, OraclePROUIMessages.dialog_connection_ldap_connection_name);
+        ldapConnectionNameText = new Text(targetContainer, SWT.BORDER);
+        GridData connectionNameData = new GridData(GridData.FILL_HORIZONTAL);
+        connectionNameData.horizontalSpan = 3;
+        ldapConnectionNameText.setLayoutData(connectionNameData);
+        ldapConnectionNameText.addModifyListener(controlModifyListener);
+
+        UIUtils.createControlLabel(targetContainer, OraclePROUIMessages.dialog_connection_ldap_context);
+        ldapContextText = new Text(targetContainer, SWT.BORDER);
+        GridData contextData = new GridData(GridData.FILL_HORIZONTAL);
+        contextData.horizontalSpan = 3;
+        ldapContextText.setLayoutData(contextData);
+        ldapContextText.addModifyListener(controlModifyListener);
+
+        UIUtils.createControlLabel(targetContainer, OraclePROUIMessages.model_ldap_principal_label);
+        ldapPrincipalText = new Text(targetContainer, SWT.BORDER);
+        GridData principalData = new GridData(GridData.FILL_HORIZONTAL);
+        principalData.horizontalSpan = 3;
+        ldapPrincipalText.setLayoutData(principalData);
+        ldapPrincipalText.setToolTipText(OraclePROUIMessages.model_ldap_principal_tip);
+        ldapPrincipalText.addModifyListener(controlModifyListener);
+
+        UIUtils.createControlLabel(targetContainer, OraclePROUIMessages.model_ldap_credentials_label);
+        ldapCredentialsText = new Text(targetContainer, SWT.BORDER | SWT.PASSWORD);
+        GridData credentialsData = new GridData(GridData.FILL_HORIZONTAL);
+        credentialsData.horizontalSpan = 3;
+        ldapCredentialsText.setLayoutData(credentialsData);
+        ldapCredentialsText.setToolTipText(OraclePROUIMessages.model_ldap_credentials_tip);
+        ldapCredentialsText.addModifyListener(controlModifyListener);
     }
 
     @NotNull
@@ -322,7 +373,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
             case TNS -> !CommonUtils.isEmpty(tnsNameCombo.getText());
             case CUSTOM -> !CommonUtils.isEmpty(connectionUrlText.getText());
             case LDAP -> CommonUtils.isNotEmpty(ldapServerText.getText()) && CommonUtils.isNotEmpty(ldapContextText.getText())
-                && CommonUtils.isNotEmpty(ldapConnectionName.getText());
+                && CommonUtils.isNotEmpty(ldapServiceAliasText.getText());
             default -> false;
         };
     }
