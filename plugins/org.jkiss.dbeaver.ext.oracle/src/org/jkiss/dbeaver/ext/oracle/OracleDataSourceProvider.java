@@ -48,6 +48,7 @@ public class OracleDataSourceProvider extends JDBCDataSourceProvider<OracleDataS
     DBAUserCredentialsProvider,
     DBPNativeClientLocationManager,
     DBPInformationProvider {
+    private final OracleLdapConnectionURLBuilder ldapConnectionURLBuilder = new OracleLdapConnectionURLBuilder();
 
     public OracleDataSourceProvider() {
         super(OracleDataSource.class);
@@ -70,6 +71,9 @@ public class OracleDataSourceProvider extends JDBCDataSourceProvider<OracleDataS
         OracleConstants.ConnectionType connectionType = getConnectionType(connectionInfo);
         if (connectionType == OracleConstants.ConnectionType.CUSTOM) {
             return DatabaseURL.generateUrlByTemplate(connectionInfo.getUrl(), connectionInfo);
+        }
+        if (connectionType == OracleConstants.ConnectionType.LDAP) {
+            return ldapConnectionURLBuilder.build(connectionInfo);
         }
         StringBuilder url = new StringBuilder(100);
         url.append("jdbc:oracle:thin:@"); //$NON-NLS-1$
@@ -238,6 +242,10 @@ public class OracleDataSourceProvider extends JDBCDataSourceProvider<OracleDataS
             String databaseName = CommonUtils.notEmpty(connectionInfo.getDatabaseName());
             if (connectionType == OracleConstants.ConnectionType.TNS) {
                 return databaseName;
+            } else if (connectionType == OracleConstants.ConnectionType.LDAP) {
+                String hostName = DBWUtils.getTargetTunnelHostName(ds, connectionInfo);
+                String hostPort = connectionInfo.getHostPort();
+                return CommonUtils.isEmpty(hostPort) || CommonUtils.isEmpty(hostName) ? hostName : hostName + ":" + hostPort;
             } else {
                 String hostName = DBWUtils.getTargetTunnelHostName(ds, connectionInfo);
                 String hostPort = connectionInfo.getHostPort();

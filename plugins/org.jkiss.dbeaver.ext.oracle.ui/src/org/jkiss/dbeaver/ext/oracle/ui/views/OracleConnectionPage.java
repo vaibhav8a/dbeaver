@@ -67,12 +67,15 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     protected Combo sidServiceCombo;
     protected Combo serviceNameCombo;
     protected Combo tnsNameCombo;
+	protected Text ldapServerText;
+	protected Text ldapPortText;
+	protected Text ldapContextText;
 	protected CTabFolder connectionTypeFolder;
     protected ClientHomesSelector oraHomeSelector;
     protected Text connectionUrlText;
 
     protected ControlsListener controlModifyListener;
-    protected String connectionType = OracleConstants.ConnectionType.BASIC.name();
+    protected OracleConstants.ConnectionType connectionType = OracleConstants.ConnectionType.BASIC;
 
     protected TextWithOpenFolder tnsPathText;
 
@@ -111,16 +114,16 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
 
         createBasicConnectionControls(connectionTypeFolder);
 		createTNSConnectionControls(connectionTypeFolder);
+        createLDAPConnectionControls(connectionTypeFolder);
         createCustomConnectionControls(connectionTypeFolder);
-        createAdditionalConnectionControls(connectionTypeFolder);
-        selectConnectionTypeTab();
+        connectionTypeFolder.setSelection(connectionType.ordinal());
         connectionTypeFolder.addSelectionListener(new SelectionAdapter()
         {
             @Override
             public void widgetSelected(SelectionEvent e)
             {
-                connectionType = connectionTypeFolder.getSelection().getData().toString();
-                site.getActiveDataSource().getConnectionConfiguration().setProviderProperty(OracleConstants.PROP_CONNECTION_TYPE, connectionType);
+                connectionType = (OracleConstants.ConnectionType) connectionTypeFolder.getSelection().getData();
+                site.getActiveDataSource().getConnectionConfiguration().setProviderProperty(OracleConstants.PROP_CONNECTION_TYPE, connectionType.name());
                 updateUI();
             }
         });
@@ -141,7 +144,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     {
         CTabItem protocolTabBasic = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabBasic.setText(OracleUIMessages.dialog_connection_basic_tab);
-        protocolTabBasic.setData(OracleConstants.ConnectionType.BASIC.name());
+        protocolTabBasic.setData(OracleConstants.ConnectionType.BASIC);
 
         Composite targetContainer = new Composite(protocolFolder, SWT.NONE);
         targetContainer.setLayout(new GridLayout(5, false));
@@ -189,7 +192,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     protected void createTNSConnectionControls(@NotNull CTabFolder protocolFolder) {
         CTabItem protocolTabTNS = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabTNS.setText(OracleUIMessages.dialog_connection_tns_tab);
-        protocolTabTNS.setData(OracleConstants.ConnectionType.TNS.name());
+        protocolTabTNS.setData(OracleConstants.ConnectionType.TNS);
 
         Composite targetContainer = new Composite(protocolFolder, SWT.NONE);
         targetContainer.setLayout(new GridLayout(2, false));
@@ -267,7 +270,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     protected void createCustomConnectionControls(@NotNull CTabFolder protocolFolder) {
         CTabItem protocolTabCustom = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabCustom.setText(OracleUIMessages.dialog_connection_custom_tab);
-        protocolTabCustom.setData(OracleConstants.ConnectionType.CUSTOM.name());
+        protocolTabCustom.setData(OracleConstants.ConnectionType.CUSTOM);
 
         Composite targetContainer = new Composite(protocolFolder, SWT.NONE);
         targetContainer.setLayout(new GridLayout(2, false));
