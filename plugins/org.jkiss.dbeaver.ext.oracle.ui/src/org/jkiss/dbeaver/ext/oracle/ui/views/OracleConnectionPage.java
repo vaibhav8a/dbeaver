@@ -69,6 +69,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     protected Combo tnsNameCombo;
 	protected Text ldapServerText;
 	protected Text ldapPortText;
+    protected Text ldapConnectionName;
 	protected Text ldapContextText;
 	protected CTabFolder connectionTypeFolder;
     protected ClientHomesSelector oraHomeSelector;
@@ -79,7 +80,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
 
     protected TextWithOpenFolder tnsPathText;
 
-    protected boolean activated = false;
+    private boolean activated = false;
     private final Image logoImage;
 
     public OracleConnectionPage() {
@@ -214,6 +215,10 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         });
     }
 
+    protected void createLDAPConnectionControls(@NotNull CTabFolder protocolFolder) {
+        // mock for now
+    }
+
     @NotNull
     protected Collection<String> getAvailableServiceNames() {
         String tnsPath = tnsPathText.getText();
@@ -312,19 +317,19 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
 //        if (isOCI && CommonUtils.isEmpty(oraHomeSelector.getSelectedHome())) {
 //            return false;
 //        }
-        if (isConnectionType(OracleConstants.ConnectionType.BASIC)) {
-            return !CommonUtils.isEmpty(serviceNameCombo.getText());
-        } else if (isConnectionType(OracleConstants.ConnectionType.TNS)) {
-            return !CommonUtils.isEmpty(tnsNameCombo.getText());
-        } else if (isConnectionType(OracleConstants.ConnectionType.CUSTOM)) {
-            return !CommonUtils.isEmpty(connectionUrlText.getText());
-        }
-        return false;
+        return switch (connectionType) {
+            case BASIC -> !CommonUtils.isEmpty(serviceNameCombo.getText());
+            case TNS -> !CommonUtils.isEmpty(tnsNameCombo.getText());
+            case CUSTOM -> !CommonUtils.isEmpty(connectionUrlText.getText());
+            case LDAP -> CommonUtils.isNotEmpty(ldapServerText.getText()) && CommonUtils.isNotEmpty(ldapContextText.getText())
+                && CommonUtils.isNotEmpty(ldapConnectionName.getText());
+            default -> false;
+        };
     }
 
     @Override
     protected boolean isCustomURL() {
-        return isConnectionType(OracleConstants.ConnectionType.CUSTOM);
+        return this.connectionType == OracleConstants.ConnectionType.CUSTOM;
     }
 
     @Override
@@ -357,11 +362,11 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
 
         String conTypeProperty = connectionInfo.getProviderProperty(OracleConstants.PROP_CONNECTION_TYPE);
         if (conTypeProperty != null) {
-            connectionType = CommonUtils.toString(conTypeProperty);
+            connectionType = OracleConstants.ConnectionType.valueOf(CommonUtils.toString(conTypeProperty));
         } else {
-            connectionType = OracleConstants.ConnectionType.BASIC.name();
+            connectionType = OracleConstants.ConnectionType.BASIC;
         }
-        selectConnectionTypeTab();
+        connectionTypeFolder.setSelection(connectionType.ordinal());
         if (site.isNew() && CommonUtils.isEmpty(connectionInfo.getDatabaseName())) {
             hostText.setText(DBConstants.HOST_LOCALHOST);
         } else {
@@ -377,7 +382,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         } else {
             serviceNameCombo.setText(CommonUtils.notEmpty(connectionInfo.getDatabaseName()));
         }
-        if (isConnectionType(OracleConstants.ConnectionType.TNS)) {
+        if (connectionType == OracleConstants.ConnectionType.TNS) {
             tnsNameCombo.setText(CommonUtils.notEmpty(connectionInfo.getDatabaseName()));
             String tnsPathProperty = connectionInfo.getProviderProperty(OracleConstants.PROP_TNS_PATH);
             if (tnsPathProperty != null) {
@@ -405,47 +410,33 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
             connectionInfo.setClientHomeId(oraHomeSelector.getSelectedHome());
         }
 
-        connectionInfo.setProviderProperty(OracleConstants.PROP_CONNECTION_TYPE, connectionType);
-        if (isConnectionType(OracleConstants.ConnectionType.BASIC)) {
-            connectionInfo.setHostName(hostText.getText().trim());
-            connectionInfo.setHostPort(portText.getText().trim());
-            connectionInfo.setDatabaseName(serviceNameCombo.getText().trim());
-            connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
-        } else if (isConnectionType(OracleConstants.ConnectionType.TNS)) {
-            connectionInfo.setDatabaseName(tnsNameCombo.getText().trim());
-            connectionInfo.setProviderProperty(OracleConstants.PROP_TNS_PATH, tnsPathText.getText().trim());
-            connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
-        } else if (isConnectionType(OracleConstants.ConnectionType.CUSTOM)) {
-            connectionInfo.setUrl(connectionUrlText.getText().trim());
-            connectionInfo.setHostName(hostText.getText().trim());
-            connectionInfo.setHostPort(portText.getText().trim());
-            connectionInfo.setDatabaseName(serviceNameCombo.getText().trim());
-            connectionInfo.setConfigurationType(DBPDriverConfigurationType.URL);
+        connectionInfo.setProviderProperty(OracleConstants.PROP_CONNECTION_TYPE, connectionType.name());
+        switch (connectionType) {
+            case BASIC:
+                connectionInfo.setHostName(hostText.getText().trim());
+                connectionInfo.setHostPort(portText.getText().trim());
+                connectionInfo.setDatabaseName(serviceNameCombo.getText().trim());
+                connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
+                break;
+            case TNS:
+                connectionInfo.setDatabaseName(tnsNameCombo.getText().trim());
+                connectionInfo.setProviderProperty(OracleConstants.PROP_TNS_PATH, tnsPathText.getText().trim());
+                connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
+                break;
+            case CUSTOM:
+                connectionInfo.setUrl(connectionUrlText.getText().trim());
+                connectionInfo.setHostName(hostText.getText().trim());
+                connectionInfo.setHostPort(portText.getText().trim());
+                connectionInfo.setDatabaseName(serviceNameCombo.getText().trim());
+                connectionInfo.setConfigurationType(DBPDriverConfigurationType.URL);
+                break;
         }
         connectionInfo.setProviderProperty(OracleConstants.PROP_SID_SERVICE, OracleConnectionType.getTypeForTitle(sidServiceCombo.getText()).name());
 
         super.saveSettings(dataSource);
     }
 
-    protected void createAdditionalConnectionControls(@NotNull CTabFolder protocolFolder) {
-    }
-
-    protected boolean isConnectionType(@NotNull OracleConstants.ConnectionType type) {
-        return type.name().equals(connectionType);
-    }
-
-    protected void selectConnectionTypeTab() {
-        for (CTabItem item : connectionTypeFolder.getItems()) {
-            if (connectionType.equals(item.getData())) {
-                connectionTypeFolder.setSelection(item);
-                return;
-            }
-        }
-        connectionType = OracleConstants.ConnectionType.BASIC.name();
-        connectionTypeFolder.setSelection(0);
-    }
-
-    protected void updateUI() {
+    private void updateUI() {
         if (activated) {
             site.updateButtons();
         }
