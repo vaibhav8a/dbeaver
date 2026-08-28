@@ -218,7 +218,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         });
     }
 
-    private void createLDAPConnectionControls(@NotNull CTabFolder protocolFolder) {
+    protected void createLDAPConnectionControls(@NotNull CTabFolder protocolFolder) {
         CTabItem protocolTabLdap = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabLdap.setText(OracleUIMessages.dialog_connection_ldap_tab);
         protocolTabLdap.setData(OracleConstants.ConnectionType.LDAP);
@@ -364,11 +364,11 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
             case BASIC -> !CommonUtils.isEmpty(serviceNameCombo.getText());
             case TNS -> !CommonUtils.isEmpty(tnsNameCombo.getText());
             case CUSTOM -> !CommonUtils.isEmpty(connectionUrlText.getText());
-            case LDAP -> isLdapTabComplete();
+            case LDAP -> isLDAPTabComplete();
         };
     }
 
-    private boolean isLdapTabComplete() {
+    protected boolean isLDAPTabComplete() {
         return CommonUtils.isNotEmpty(ldapServerText.getText()) &&
             CommonUtils.isNotEmpty(ldapServiceAliasText.getText()) &&
             CommonUtils.isNotEmpty(ldapContextText.getText()) &&
@@ -437,7 +437,17 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
                 tnsPathText.setText(tnsPathProperty);
             }
         }
-        if (connectionType == OracleConstants.ConnectionType.LDAP) {
+        loadLDAPSettings(site.getActiveDataSource(), connectionInfo);
+        connectionUrlText.setText(CommonUtils.notEmpty(connectionInfo.getUrl()));
+        activated = true;
+        updateUI();
+    }
+
+    protected void loadLDAPSettings(
+        @NotNull DBPDataSourceContainer dataSource,
+        @NotNull DBPConnectionConfiguration connectionInfo
+    ) {
+        if (isLDAPConnectionType()) {
             ldapServerText.setText(CommonUtils.notEmpty(connectionInfo.getHostName()));
             ldapPortText.setText(CommonUtils.notEmpty(connectionInfo.getHostPort()));
             ldapServiceAliasText.setText(CommonUtils.notEmpty(connectionInfo.getDatabaseName()));
@@ -445,10 +455,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         } else if (site.isNew()) {
             ldapPortText.setText(LDAP_DEFAULT_PORT);
         }
-        loadLDAPAuthSettings(site.getActiveDataSource());
-        connectionUrlText.setText(CommonUtils.notEmpty(connectionInfo.getUrl()));
-        activated = true;
-        updateUI();
+        loadLDAPAuthSettings(dataSource);
     }
 
     protected void loadLDAPAuthSettings(@NotNull DBPDataSourceContainer dataSource) {
@@ -486,11 +493,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
                 connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
                 break;
             case LDAP:
-                connectionInfo.setHostName(ldapServerText.getText().trim());
-                connectionInfo.setHostPort(ldapPortText.getText().trim());
-                connectionInfo.setDatabaseName(ldapServiceAliasText.getText().trim());
-                connectionInfo.setProviderProperty(OracleConstants.PROP_LDAP_CONTEXT, ldapContextText.getText().trim());
-                connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
+                saveLDAPSettings(connectionInfo);
                 break;
             case CUSTOM:
                 connectionInfo.setUrl(connectionUrlText.getText().trim());
@@ -503,9 +506,17 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         connectionInfo.setProviderProperty(OracleConstants.PROP_SID_SERVICE, OracleConnectionType.getTypeForTitle(sidServiceCombo.getText()).name());
 
         super.saveSettings(dataSource);
-        if (connectionType == OracleConstants.ConnectionType.LDAP) {
+        if (isLDAPConnectionType()) {
             saveLDAPAuthSettings(dataSource);
         }
+    }
+
+    protected void saveLDAPSettings(@NotNull DBPConnectionConfiguration connectionInfo) {
+        connectionInfo.setHostName(ldapServerText.getText().trim());
+        connectionInfo.setHostPort(ldapPortText.getText().trim());
+        connectionInfo.setDatabaseName(ldapServiceAliasText.getText().trim());
+        connectionInfo.setProviderProperty(OracleConstants.PROP_LDAP_CONTEXT, ldapContextText.getText().trim());
+        connectionInfo.setConfigurationType(DBPDriverConfigurationType.MANUAL);
     }
 
     protected void saveLDAPAuthSettings(@NotNull DBPDataSourceContainer dataSource) {
@@ -514,17 +525,25 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     }
 
     protected void updateUI() {
+        updateLDAPUI();
+        if (activated) {
+            site.updateButtons();
+        }
+    }
+
+    protected void updateLDAPUI() {
         Composite authPanel = getAuthPanelComposite();
         if (authPanel != null) {
             GridData layoutData = (GridData) authPanel.getLayoutData();
-            boolean ldap = connectionType == OracleConstants.ConnectionType.LDAP;
+            boolean ldap = isLDAPConnectionType();
             authPanel.setVisible(!ldap);
             layoutData.exclude = ldap;
             authPanel.getParent().layout(true, true);
         }
-        if (activated) {
-            site.updateButtons();
-        }
+    }
+
+    protected boolean isLDAPConnectionType() {
+        return connectionType == OracleConstants.ConnectionType.LDAP;
     }
 
     private class ControlsListener implements ModifyListener, SelectionListener {
