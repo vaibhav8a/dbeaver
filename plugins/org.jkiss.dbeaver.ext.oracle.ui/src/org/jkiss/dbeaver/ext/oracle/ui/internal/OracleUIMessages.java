@@ -1,6 +1,6 @@
 /*
  * DBeaver - Universal Database Manager
- * Copyright (C) 2010-2025 DBeaver Corp and others
+ * Copyright (C) 2010-2026 DBeaver Corp and others
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,6 +45,9 @@ public final class OracleUIMessages extends NLS {
     public static String dialog_connection_database;
     public static String dialog_connection_test_connection;
     public static String dialog_connection_tns_tab;
+    public static String dialog_connection_ldap_tab;
+    public static String dialog_connection_ldap_server;
+    public static String dialog_connection_ldap_context;
     public static String dialog_connection_user_name;
     public static String dialog_connection_ver;
     public static String edit_oracle_constraint_manager_dialog_title;
