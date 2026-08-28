@@ -1,6 +1,6 @@
 /*
  * DBeaver - Universal Database Manager
- * Copyright (C) 2010-2025 DBeaver Corp and others
+ * Copyright (C) 2010-2026 DBeaver Corp and others
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -71,6 +71,39 @@ public class OracleAuthModelDatabaseNative extends AuthModelDatabaseNative<Oracl
 
         credentials.setUserName(userName);
         return super.initAuthentication(monitor, dataSource, credentials, configuration, connProperties);
+    }
+
+    @Override
+    public void collectConnectionProperties(
+        @NotNull DBPDataSourceContainer dataSourceContainer,
+        @NotNull OracleDatabaseNativeCredentials credentials,
+        @NotNull DBPConnectionConfiguration configuration,
+        @NotNull Properties connectProps,
+        boolean collectSecuredProps
+    ) {
+        super.collectConnectionProperties(dataSourceContainer, credentials, configuration, connectProps, collectSecuredProps);
+        if (!isLdapConnection(configuration)) {
+            return;
+        }
+
+        String principal = configuration.getAuthProperty(OracleConstants.AUTH_PROP_LDAP_PRINCIPAL);
+        String ldapCredentials = configuration.getAuthProperty(OracleConstants.AUTH_PROP_LDAP_CREDENTIALS);
+        if (CommonUtils.isNotEmpty(principal) ||
+            (collectSecuredProps && CommonUtils.isNotEmpty(ldapCredentials))) {
+            connectProps.setProperty(OracleConstants.CONN_PROP_LDAP_AUTHENTICATION, OracleConstants.LDAP_AUTHENTICATION_SIMPLE);
+        }
+        if (CommonUtils.isNotEmpty(principal)) {
+            connectProps.setProperty(OracleConstants.AUTH_PROP_LDAP_PRINCIPAL, principal);
+        }
+        if (collectSecuredProps && CommonUtils.isNotEmpty(ldapCredentials)) {
+            connectProps.setProperty(OracleConstants.AUTH_PROP_LDAP_CREDENTIALS, ldapCredentials);
+        }
+    }
+
+    private boolean isLdapConnection(@NotNull DBPConnectionConfiguration configuration) {
+        return OracleConstants.ConnectionType.LDAP.name().equals(
+            configuration.getProviderProperty(OracleConstants.PROP_CONNECTION_TYPE));
+
     }
 
     @Override

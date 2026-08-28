@@ -427,21 +427,6 @@ public class OracleDataSource extends JDBCDataSource implements DBPObjectStatist
         if (CommonUtils.toBoolean(connectionInfo.getProviderProperty(OracleConstants.OS_AUTH_PROP))) {
             connectionsProps.put(OracleConstants.CONN_PROP_SESSION_OS_USER, System.getProperty(StandardConstants.ENV_USER_NAME));
         }
-        if (OracleConstants.ConnectionType.LDAP.name().equals(
-            connectionInfo.getProviderProperty(OracleConstants.PROP_CONNECTION_TYPE)
-        )) {
-            String principal = connectionInfo.getAuthProperty(OracleConstants.AUTH_PROP_LDAP_PRINCIPAL);
-            String credentials = connectionInfo.getAuthProperty(OracleConstants.AUTH_PROP_LDAP_CREDENTIALS);
-            if (CommonUtils.isNotEmpty(principal) || CommonUtils.isNotEmpty(credentials)) {
-                connectionsProps.put(OracleConstants.CONN_PROP_LDAP_AUTHENTICATION, OracleConstants.LDAP_AUTHENTICATION_SIMPLE);
-            }
-            if (CommonUtils.isNotEmpty(principal)) {
-                connectionsProps.put(OracleConstants.AUTH_PROP_LDAP_PRINCIPAL, principal);
-            }
-            if (CommonUtils.isNotEmpty(credentials)) {
-                connectionsProps.put(OracleConstants.AUTH_PROP_LDAP_CREDENTIALS, credentials);
-            }
-        }
         return connectionsProps;
     }
 
