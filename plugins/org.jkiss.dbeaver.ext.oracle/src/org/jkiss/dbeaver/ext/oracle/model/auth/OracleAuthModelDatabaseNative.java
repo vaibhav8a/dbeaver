@@ -82,20 +82,19 @@ public class OracleAuthModelDatabaseNative extends AuthModelDatabaseNative<Oracl
         boolean collectSecuredProps
     ) {
         super.collectConnectionProperties(dataSourceContainer, credentials, configuration, connectProps, collectSecuredProps);
-        if (!isLdapConnection(configuration)) {
+        if (!isLdapConnection(configuration) || !collectSecuredProps) {
             return;
         }
 
         String principal = configuration.getAuthProperty(OracleConstants.AUTH_PROP_LDAP_PRINCIPAL);
         String ldapCredentials = configuration.getAuthProperty(OracleConstants.AUTH_PROP_LDAP_CREDENTIALS);
-        if (CommonUtils.isNotEmpty(principal) ||
-            (collectSecuredProps && CommonUtils.isNotEmpty(ldapCredentials))) {
+        if (CommonUtils.isNotEmpty(principal) || CommonUtils.isNotEmpty(ldapCredentials)) {
             connectProps.setProperty(OracleConstants.CONN_PROP_LDAP_AUTHENTICATION, OracleConstants.LDAP_AUTHENTICATION_SIMPLE);
         }
         if (CommonUtils.isNotEmpty(principal)) {
             connectProps.setProperty(OracleConstants.AUTH_PROP_LDAP_PRINCIPAL, principal);
         }
-        if (collectSecuredProps && CommonUtils.isNotEmpty(ldapCredentials)) {
+        if (CommonUtils.isNotEmpty(ldapCredentials)) {
             connectProps.setProperty(OracleConstants.AUTH_PROP_LDAP_CREDENTIALS, ldapCredentials);
         }
     }
