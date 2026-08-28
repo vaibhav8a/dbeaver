@@ -36,7 +36,7 @@ import org.jkiss.dbeaver.ext.oracle.model.auth.OracleAuthOS;
 import org.jkiss.dbeaver.ext.oracle.model.dict.OracleConnectionType;
 import org.jkiss.dbeaver.ext.oracle.oci.OCIUtils;
 import org.jkiss.dbeaver.ext.oracle.oci.OracleHomeDescriptor;
-import org.jkiss.dbeaver.ext.oracle.ui.config.OracleAuthDatabaseNativeConfigurator;
+import org.jkiss.dbeaver.ext.oracle.ui.config.OracleLdapAuthConfigurator;
 import org.jkiss.dbeaver.ext.oracle.ui.internal.OracleUIMessages;
 import org.jkiss.dbeaver.model.DBConstants;
 import org.jkiss.dbeaver.model.DBPDataSourceContainer;
@@ -79,7 +79,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     protected OracleConstants.ConnectionType connectionType = OracleConstants.ConnectionType.BASIC;
 
     protected TextWithOpenFolder tnsPathText;
-    private OracleAuthDatabaseNativeConfigurator ldapAuthConfigurator;
+    private OracleLdapAuthConfigurator ldapAuthConfigurator;
 
     private boolean activated = false;
     private final Image logoImage;
@@ -251,8 +251,8 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     }
 
     protected void createLDAPAuthControls(@NotNull Composite parent) {
-        ldapAuthConfigurator = new OracleAuthDatabaseNativeConfigurator();
-        ldapAuthConfigurator.createControl(parent, null, this::updateUI);
+        ldapAuthConfigurator = new OracleLdapAuthConfigurator();
+        ldapAuthConfigurator.createControl(parent, this::updateUI);
     }
 
     @NotNull

@@ -48,6 +48,13 @@ public final class OracleUIMessages extends NLS {
     public static String dialog_connection_ldap_tab;
     public static String dialog_connection_ldap_server;
     public static String dialog_connection_ldap_context;
+    public static String model_ldap_principal_label;
+    public static String model_ldap_principal_message;
+    public static String model_ldap_principal_tip;
+    public static String model_ldap_credentials_label;
+    public static String model_ldap_credentials_message;
+    public static String model_ldap_credentials_tip;
+    public static String model_ldap_additional_settings;
     public static String dialog_connection_user_name;
     public static String dialog_connection_ver;
     public static String edit_oracle_constraint_manager_dialog_title;

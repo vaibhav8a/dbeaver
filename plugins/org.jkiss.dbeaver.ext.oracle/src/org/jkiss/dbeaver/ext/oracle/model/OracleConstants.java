@@ -87,6 +87,10 @@ public class OracleConstants {
     public static final String PROP_INTERNAL_LOGON = DBConstants.INTERNAL_PROP_PREFIX + "internal-logon@";
     public static final String PROP_TNS_PATH = DBConstants.INTERNAL_PROP_PREFIX + "tns-path@";
     public static final String PROP_LDAP_CONTEXT = DBConstants.INTERNAL_PROP_PREFIX + "ldap-context@";
+    public static final String AUTH_PROP_LDAP_PRINCIPAL = "oracle.net.ldap.security.principal";
+    public static final String AUTH_PROP_LDAP_CREDENTIALS = "oracle.net.ldap.security.credentials";
+    public static final String CONN_PROP_LDAP_AUTHENTICATION = "oracle.net.ldap.security.authentication";
+    public static final String LDAP_AUTHENTICATION_SIMPLE = "simple";
     public static final String PROP_AUTH_LOGON_AS = "oracle.logon-as";
     public static final String PROP_SET_OS_USER = "oracle.set-os-user"; //$NON-NLS-1$
     public static final String CONN_PROP_SESSION_OS_USER = "v$session.osuser"; //$NON-NLS-1$
