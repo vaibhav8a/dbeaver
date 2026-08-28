@@ -63,6 +63,7 @@ import java.util.stream.Stream;
  */
 public class OracleConnectionPage extends ConnectionPageWithAuth implements IDialogPageProvider {
 
+    private static final String LDAP_DEFAULT_PORT = "389";
     protected Text hostText;
     protected Text portText;
     protected Combo sidServiceCombo;
@@ -367,7 +368,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         };
     }
 
-    protected boolean isLdapTabComplete() {
+    private boolean isLdapTabComplete() {
         return CommonUtils.isNotEmpty(ldapServerText.getText()) &&
             CommonUtils.isNotEmpty(ldapServiceAliasText.getText()) &&
             CommonUtils.isNotEmpty(ldapContextText.getText()) &&
@@ -442,7 +443,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
             ldapServiceAliasText.setText(CommonUtils.notEmpty(connectionInfo.getDatabaseName()));
             ldapContextText.setText(CommonUtils.notEmpty(connectionInfo.getProviderProperty(OracleConstants.PROP_LDAP_CONTEXT)));
         } else if (site.isNew()) {
-            ldapPortText.setText("389");
+            ldapPortText.setText(LDAP_DEFAULT_PORT);
         }
         loadLDAPAuthSettings(site.getActiveDataSource());
         connectionUrlText.setText(CommonUtils.notEmpty(connectionInfo.getUrl()));

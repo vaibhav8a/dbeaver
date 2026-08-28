@@ -104,9 +104,7 @@ public class OracleLdapAuthConfigurator extends OracleAuthDatabaseNativeConfigur
 
     protected boolean hasAdditionalSettings(@NotNull DBPConnectionConfiguration configuration) {
         return CommonUtils.isNotEmpty(configuration.getUserName()) ||
-            CommonUtils.isNotEmpty(configuration.getUserPassword()) ||
-            CommonUtils.isNotEmpty(configuration.getAuthProperty(OracleConstants.PROP_AUTH_LOGON_AS)) ||
-            CommonUtils.isNotEmpty(configuration.getProviderProperty(OracleConstants.PROP_INTERNAL_LOGON));
+            CommonUtils.isNotEmpty(configuration.getUserPassword());
     }
 
     @Override
@@ -124,7 +122,7 @@ public class OracleLdapAuthConfigurator extends OracleAuthDatabaseNativeConfigur
     protected void saveAdditionalSettings(@NotNull Map<String, String> authProperties) {
     }
 
-    private static void updateAuthProperty(
+    private void updateAuthProperty(
         @NotNull Map<String, String> authProperties,
         @NotNull String key,
         @Nullable String value
