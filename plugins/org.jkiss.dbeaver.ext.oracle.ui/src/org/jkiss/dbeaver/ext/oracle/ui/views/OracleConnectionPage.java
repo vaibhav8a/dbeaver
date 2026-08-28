@@ -214,10 +214,6 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         //no implementation
     }
 
-    protected void createLDAPAuthControls(@NotNull Composite parent) {
-        //no implementation
-    }
-
     @NotNull
     private Collection<String> getAvailableServiceNames() {
         String tnsPath = tnsPathText.getText();
@@ -404,10 +400,6 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         //no implementation
     }
 
-    protected void loadLDAPAuthSettings(@NotNull DBPDataSourceContainer dataSource) {
-        //no implementation
-    }
-
     @NotNull
     @Override
     protected String getDefaultAuthModelId(DBPDataSourceContainer dataSource) {
@@ -452,33 +444,16 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         connectionInfo.setProviderProperty(OracleConstants.PROP_SID_SERVICE, OracleConnectionType.getTypeForTitle(sidServiceCombo.getText()).name());
 
         super.saveSettings(dataSource);
-        if (isLDAPConnectionType()) {
-            saveLDAPAuthSettings(dataSource);
-        }
     }
 
     protected void saveLDAPSettings(@NotNull DBPConnectionConfiguration connectionInfo) {
         //no implementation
     }
 
-    protected void saveLDAPAuthSettings(@NotNull DBPDataSourceContainer dataSource) {
-        //no implementation
-    }
-
     protected void updateUI() {
-        updateLDAPUI();
         if (activated) {
             site.updateButtons();
         }
-    }
-
-    protected void updateLDAPUI() {
-        //no implementation
-    }
-
-    protected boolean isLDAPConnectionType() {
-        //no implementation
-        return false;
     }
 
     @NotNull
