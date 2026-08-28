@@ -30,6 +30,7 @@ public class OracleLdapConnectionURLBuilder {
     public String build(@NotNull DBPConnectionConfiguration configuration) throws DBException {
         String server = CommonUtils.trim(configuration.getHostName());
         String port = CommonUtils.trim(configuration.getHostPort());
+        String serviceAlias = CommonUtils.trim(configuration.getDatabaseName());
         String context = CommonUtils.trim(configuration.getProviderProperty(OracleConstants.PROP_LDAP_CONTEXT));
 
         if (CommonUtils.isEmpty(server)) {
@@ -38,11 +39,14 @@ public class OracleLdapConnectionURLBuilder {
         if (CommonUtils.isEmpty(context)) {
             throw new DBException("Oracle LDAP context is not specified");
         }
+        if (CommonUtils.isEmpty(serviceAlias)) {
+            throw new DBException("Oracle LDAP service alias is not specified");
+        }
 
         StringBuilder url = new StringBuilder(JDBC_URL_PREFIX).append(LDAP_URL_PREFIX).append(server);
         if (CommonUtils.isNotEmpty(port)) {
             url.append(':').append(port);
         }
-        return url.append('/').append(context).toString();
+        return url.append('/').append(serviceAlias).append(',').append(context).toString();
     }
 }

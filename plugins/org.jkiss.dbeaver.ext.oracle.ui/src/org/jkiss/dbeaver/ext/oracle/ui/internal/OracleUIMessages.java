@@ -47,6 +47,7 @@ public final class OracleUIMessages extends NLS {
     public static String dialog_connection_tns_tab;
     public static String dialog_connection_ldap_tab;
     public static String dialog_connection_ldap_server;
+    public static String dialog_connection_ldap_service_alias;
     public static String dialog_connection_ldap_context;
     public static String model_ldap_principal_label;
     public static String model_ldap_principal_message;
