@@ -64,23 +64,23 @@ import java.util.stream.Stream;
 public class OracleConnectionPage extends ConnectionPageWithAuth implements IDialogPageProvider {
 
     private static final String LDAP_DEFAULT_PORT = "389";
-    protected Text hostText;
-    protected Text portText;
-    protected Combo sidServiceCombo;
-    protected Combo serviceNameCombo;
-    protected Combo tnsNameCombo;
-    protected Text ldapServerText;
-    protected Text ldapPortText;
-    protected Text ldapServiceAliasText;
-    protected Text ldapContextText;
-	protected CTabFolder connectionTypeFolder;
-    protected ClientHomesSelector oraHomeSelector;
-    protected Text connectionUrlText;
+    private Text hostText;
+    private Text portText;
+    private Combo sidServiceCombo;
+    private Combo serviceNameCombo;
+    private Combo tnsNameCombo;
+    private Text ldapServerText;
+    private Text ldapPortText;
+    private Text ldapServiceAliasText;
+    private Text ldapContextText;
+	private CTabFolder connectionTypeFolder;
+    private ClientHomesSelector oraHomeSelector;
+    private Text connectionUrlText;
 
-    protected ControlsListener controlModifyListener;
-    protected OracleConstants.ConnectionType connectionType = OracleConstants.ConnectionType.BASIC;
+    private ControlsListener controlModifyListener;
+    private OracleConstants.ConnectionType connectionType = OracleConstants.ConnectionType.BASIC;
 
-    protected TextWithOpenFolder tnsPathText;
+    private TextWithOpenFolder tnsPathText;
     private OracleLdapAuthConfigurator ldapAuthConfigurator;
 
     private boolean activated = false;
@@ -144,7 +144,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         setControl(addrGroup);
     }
 
-    protected void createBasicConnectionControls(CTabFolder protocolFolder)
+    private void createBasicConnectionControls(CTabFolder protocolFolder)
     {
         CTabItem protocolTabBasic = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabBasic.setText(OracleUIMessages.dialog_connection_basic_tab);
@@ -193,7 +193,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
 
     }
 
-    protected void createTNSConnectionControls(@NotNull CTabFolder protocolFolder) {
+    private void createTNSConnectionControls(@NotNull CTabFolder protocolFolder) {
         CTabItem protocolTabTNS = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabTNS.setText(OracleUIMessages.dialog_connection_tns_tab);
         protocolTabTNS.setData(OracleConstants.ConnectionType.TNS);
@@ -218,7 +218,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         });
     }
 
-    protected void createLDAPConnectionControls(@NotNull CTabFolder protocolFolder) {
+    private void createLDAPConnectionControls(@NotNull CTabFolder protocolFolder) {
         CTabItem protocolTabLdap = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabLdap.setText(OracleUIMessages.dialog_connection_ldap_tab);
         protocolTabLdap.setData(OracleConstants.ConnectionType.LDAP);
@@ -263,7 +263,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
     }
 
     @NotNull
-    protected Collection<String> getAvailableServiceNames() {
+    private Collection<String> getAvailableServiceNames() {
         String tnsPath = tnsPathText.getText();
         if (!CommonUtils.isEmpty(tnsPath)) {
             File tnsFile = new File(tnsPath);
@@ -290,7 +290,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         }
     }
 
-    protected void populateTnsNameCombo() {
+    private void populateTnsNameCombo() {
         String oldText = tnsNameCombo.getText();
         tnsNameCombo.removeAll();
         Collection<String> serviceNames = getAvailableServiceNames();
@@ -315,7 +315,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         }
     }
 
-    protected void createCustomConnectionControls(@NotNull CTabFolder protocolFolder) {
+    private void createCustomConnectionControls(@NotNull CTabFolder protocolFolder) {
         CTabItem protocolTabCustom = new CTabItem(protocolFolder, SWT.NONE);
         protocolTabCustom.setText(OracleUIMessages.dialog_connection_custom_tab);
         protocolTabCustom.setData(OracleConstants.ConnectionType.CUSTOM);
@@ -336,7 +336,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         connectionUrlText.addModifyListener(controlModifyListener);
     }
 
-    protected void createClientHomeGroup(@NotNull Composite bottomControls) {
+    private void createClientHomeGroup(@NotNull Composite bottomControls) {
         oraHomeSelector = new ClientHomesSelector(bottomControls, OracleUIMessages.dialog_connection_ora_home) {
             @Override
             protected void handleHomeChange() {
@@ -527,7 +527,7 @@ public class OracleConnectionPage extends ConnectionPageWithAuth implements IDia
         }
     }
 
-    protected class ControlsListener implements ModifyListener, SelectionListener {
+    private class ControlsListener implements ModifyListener, SelectionListener {
         @Override
         public void modifyText(@NotNull ModifyEvent e) {
             updateUI();
